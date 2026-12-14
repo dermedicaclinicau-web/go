@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Dermedica</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f8fafc;color:#1e293b;text-align:center}
+  .box{max-width:360px}
+  .spin{width:28px;height:28px;margin:0 auto 14px;border:3px solid #cbd5e1;border-top-color:#0f766e;border-radius:50%;animation:s .8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  a{color:#0f766e}
+</style>
+</head>
+<body>
+<div class="box"><div class="spin" id="spin"></div><p id="msg">Opening your link…</p></div>
+<script>
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbzb4J7itwDNblPVtBbbZoxdcd2DOqmiZTMXeI7lnRIKuCV92YjJ6hHgS74wz3G9uqOuSA/exec';
+  var HOME = 'https://dermedica.com.au';
+  var m = /^\/([A-Za-z0-9]{7})\/?$/.exec(location.pathname);
+  if (!m) { location.replace(HOME); return; }
+  function fail(text) {
+    document.getElementById('spin').style.display = 'none';
+    document.getElementById('msg').innerHTML = text + '<br><br><a href="' + HOME + '">Go to dermedica.com.au</a>';
+  }
+  var slow = setTimeout(function () { fail('This is taking longer than usual.'); }, 12000);
+  fetch(API, { method: 'POST', body: JSON.stringify({ action: 'marketingPublic', op: 'go', c: m[1] }) })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      clearTimeout(slow);
+      if (d && d.url && /^https?:\/\//i.test(d.url)) location.replace(d.url);
+      else fail(d && d.problem === 'BUSY' ? 'Too many tries. Please try again in a little while.' : "This link isn't working any more.");
+    })
+    .catch(function () { clearTimeout(slow); fail("This link couldn't be opened just now."); });
+})();
+</script>
+</body>
+</html>
